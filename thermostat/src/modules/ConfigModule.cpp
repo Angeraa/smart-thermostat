@@ -79,11 +79,15 @@ void ConfigModule::update(const Message msg) {
         break;
     }
     case MessageType::HVACMode: {
-        if (msg.payload != PayloadType::SizeT) {
-            logError("HVAC Mode value expects 'size_t'", "ConfigModule");
+        if (msg.payload != PayloadType::SizeT && msg.payload != PayloadType::Int) {
+            logError("HVAC Mode value expects 'size_t' or 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].mode = static_cast<HvacMode>(msg.data.sizeValue);
+        if (msg.payload == PayloadType::Int) {
+            _appStateBuffers[inactive].mode = static_cast<HvacMode>(msg.data.intValue);
+        } else {
+            _appStateBuffers[inactive].mode = static_cast<HvacMode>(msg.data.sizeValue);
+        }
         break;
     }
     default:
@@ -97,8 +101,19 @@ AppState ConfigModule::snapshot() {
     return _appStateBuffers[_activeBuffer];
 }
 
+ConfigSnapshot ConfigModule::snapshotWithVersion() {
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    return {_appStateBuffers[_activeBuffer], _stateVersion};
+}
+
+uint64_t ConfigModule::version() {
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    return _stateVersion;
+}
+
 void ConfigModule::syncState() {
     std::lock_guard<std::mutex> lock(_stateMutex);
     _activeBuffer = 1ul - _activeBuffer;
     _appStateBuffers[1ul - _activeBuffer] = _appStateBuffers[_activeBuffer];
+    ++_stateVersion;
 }

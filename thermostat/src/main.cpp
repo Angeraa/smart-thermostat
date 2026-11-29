@@ -10,13 +10,15 @@
 #include "threads/UIThread.h"
 #include "modules/ui/ui_events.h"
 #include <memory>
+#include <csignal>
 #include <signal.h>
 #include <thread>
 
-std::atomic<bool> running(true);
+volatile std::sig_atomic_t running = 1;
 
 void signalHandler(int signum) {
-    running = false;
+    (void)signum;
+    running = 0;
 }
 
 void enableDebugLoggingHandler(int) {
@@ -28,8 +30,8 @@ void disableDebugLoggingHandler(int) {
 }
 
 int main() {
-    signal(SIGINT, signalHandler);
-    signal(SIGTERM, signalHandler);
+    std::signal(SIGINT, signalHandler);
+    std::signal(SIGTERM, signalHandler);
     signal(SIGUSR1, enableDebugLoggingHandler);
     signal(SIGUSR2, disableDebugLoggingHandler);
 
@@ -92,17 +94,24 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
-    // Shutdown objects in oposite order
+    logInfo("Shutdown requested", "Main");
+
+    // Stop producers and UI processing before the shared state and queues are destroyed.
     uiThread.stop();
     unregisterUIThread();
     if (uiThreadHandle.joinable()) uiThreadHandle.join();
-    controlThread.stop();
-    if (controlThreadHandle.joinable()) controlThreadHandle.join();
+
     sensorModule.stop();
     bme680->closeBME680();
+
+    controlThread.stop();
+    if (controlThreadHandle.joinable()) controlThreadHandle.join();
+
     mqttModule.disconnect();
+
     messageThread.stop();
     if (messageThreadHandle.joinable()) messageThreadHandle.join();
+
     loggingModule.stop();
     if (loggingThread.joinable()) loggingThread.join();
 

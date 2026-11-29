@@ -5,8 +5,8 @@
 #include <sstream>
 #include <string>
 
-char* options[] = {"Preferences", "Thresholds", "About"};
-size_t numOptions = sizeof(options) / sizeof(options[0]);
+const char* options[] = {"Preferences", "Thresholds", "About"};
+const size_t numOptions = sizeof(options) / sizeof(options[0]);
 
 static void onBackButtonClicked(lv_event_t*) {
     postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Home)});
@@ -16,7 +16,7 @@ static void onOptionSelected(lv_event_t* e) {
     size_t index = reinterpret_cast<size_t>(lv_event_get_user_data(e));
     switch (index) {
         case 0: // Preferences
-            postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Settings)});
+            postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Preferences)});
             break;
         case 1: // Thresholds
             postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Settings)});

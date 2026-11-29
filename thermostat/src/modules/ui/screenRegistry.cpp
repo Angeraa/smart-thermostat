@@ -4,12 +4,14 @@ static HomeScreen homeScreen;
 static SettingsScreen settingsScreen;
 static SetpointScreen setpointScreen;
 static ItemSelectorScreen itemSelectorScreen;
+static PreferencesScreen preferencesScreen;
 
 const std::array<Screen*, static_cast<size_t>(ScreenId::Count)> screenTable = {
     &homeScreen,
     &settingsScreen,
     &setpointScreen,
-    &itemSelectorScreen
+    &itemSelectorScreen,
+    &preferencesScreen
 };
 
 const std::array<ScreenId, 1> screens_that_need_global_topbar = {

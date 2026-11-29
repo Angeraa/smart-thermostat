@@ -27,11 +27,17 @@ struct AppState {
     int coolSetpoint = 240;
     int heatSetpoint = 225;
 
+    int minHeatSetpoint = 80;
+    int maxHeatSetpoint = 280;
+    int minCoolSetpoint = 160;
+    int maxCoolSetpoint = 320;
+
     int minCompOnTimeSeconds = 300;
     int minHeatOnTimeSeconds = 300;
     int minCompOffTimeSeconds = 60;
     int minHeatOffTimeSeconds = 60;
     int tempHysteresisDelta = 5;
+    int tempSetpointDelta = 40;
 
     AppState(const AppState&) = default;
     AppState &operator=(const AppState&) = default;

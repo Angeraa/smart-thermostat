@@ -9,11 +9,19 @@ extern const lv_font_t ui_font_montserrat_240;
 }
 
 void heatSetpointCallback(void* context, int newSetpoint) {
-    postUIEvent({UIEventId::HeatSetpointChanged, newSetpoint});
+    UIEvent event;
+    event.id = UIEventId::AppStateChange;
+    event.value = newSetpoint;
+    event.type = MessageType::HeatSetpoint;
+    postUIEvent(event);
 }
 
 void coolSetpointCallback(void* context, int newSetpoint) {
-    postUIEvent({UIEventId::CoolSetpointChanged, newSetpoint});
+    UIEvent event;
+    event.id = UIEventId::AppStateChange;
+    event.value = newSetpoint;
+    event.type = MessageType::CoolSetpoint;
+    postUIEvent(event);
 }
 
 static void onmenuButtonClicked(lv_event_t*) {
@@ -21,7 +29,11 @@ static void onmenuButtonClicked(lv_event_t*) {
 }
 
 void hvacModeCallback(void*, int newMode) {
-    postUIEvent({UIEventId::HvacModeChanged, newMode});
+    UIEvent event;
+    event.id = UIEventId::AppStateChange;
+    event.value = newMode;
+    event.type = MessageType::HVACMode;
+    postUIEvent(event);
 }
 
 static void onhvacModeButtonClicked(lv_event_t* e) {
@@ -49,7 +61,12 @@ static void onheatSetpointButtonClicked(lv_event_t* e) {
         UIEventId::OpenSetpointDialog,
         screen->getHeatSetpoint(),
         heatSetpointCallback,
-        screen
+        screen,
+        nullptr,
+        nullptr,
+        0,
+        MessageType::Count,
+        SetpointRangeSource::AppStateHeat
     });
 }
 
@@ -59,7 +76,12 @@ static void oncoolSetpointButtonClicked(lv_event_t* e) {
         UIEventId::OpenSetpointDialog,
         screen->getCoolSetpoint(),
         coolSetpointCallback,
-        screen
+        screen,
+        nullptr,
+        nullptr,
+        0,
+        MessageType::Count,
+        SetpointRangeSource::AppStateCool
     });
 }
 
@@ -88,7 +110,7 @@ void HomeScreen::create(lv_obj_t* root) {
     lv_obj_set_style_text_color(menuLabel, lv_color_hex(COLOR_TEXT_MAIN), 0);
     lv_obj_align(menuButton, LV_ALIGN_RIGHT_MID, 0, 0);
 
-    hvacModeButton = createButton(topbar, "AUTO", 100, 50, &lv_font_montserrat_24, onhvacModeButtonClicked, this, &modeLabel);
+    hvacModeButton = createButton(topbar, "AUTO", 100, 50, &lv_font_montserrat_32, onhvacModeButtonClicked, this, &modeLabel);
     lv_obj_set_style_text_color(modeLabel, lv_color_hex(COLOR_TEXT_MAIN), 0);
     lv_obj_align(hvacModeButton, LV_ALIGN_CENTER, 0, 0);
 

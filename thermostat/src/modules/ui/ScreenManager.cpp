@@ -78,35 +78,17 @@ void ScreenManager::init() {
     logInfo("ScreenManager initialized", "UI");
 }
 
-void ScreenManager::set(ScreenId id) {
-    if (id == screenStack[stackPointer]) return;
-    if (toIndex(id) >= screenCount) return;
-
-    updateTopbar(topbar, id);
-
-    for (int i = stackPointer; i >= 0; i--) {
-        if (screenStack[i] == id) {
-            screenTable[toIndex(screenStack[stackPointer])]->hide();
-            stackPointer = i;
-            screenTable[toIndex(screenStack[stackPointer])]->show();
-            return;
-        }
-    }
-    screenTable[toIndex(screenStack[stackPointer])]->hide();
-    stackPointer++;
-    screenStack[stackPointer] = id;
-    screenTable[toIndex(screenStack[stackPointer])]->show();
-}
-
 void ScreenManager::set(ScreenId id, const AppState& appState) {
-    if (id == screenStack[stackPointer]) return;
     if (toIndex(id) >= screenCount) return;
+    if (id == screenStack[stackPointer]) {
+        screenTable[toIndex(id)]->update(appState);
+        return;
+    }
 
     updateTopbar(topbar, id);
 
     for (int i = stackPointer; i >= 0; i--) {
         if (screenStack[i] == id) {
-            // Pre update the screen before showing it again in the case of cross-screen updates
             screenTable[toIndex(screenStack[i])]->update(appState);
             screenTable[toIndex(screenStack[stackPointer])]->hide();
             stackPointer = i;
@@ -114,19 +96,21 @@ void ScreenManager::set(ScreenId id, const AppState& appState) {
             return;
         }
     }
-    // Update the new screen with the provided app state
     screenTable[toIndex(id)]->update(appState);
     screenTable[toIndex(screenStack[stackPointer])]->hide();
-    stackPointer++;
+    if (stackPointer < MAX_SCREEN_STACK_DEPTH - 1) {
+        stackPointer++;
+    }
     screenStack[stackPointer] = id;
     screenTable[toIndex(screenStack[stackPointer])]->show();
 }
 
-void ScreenManager::back() {
+void ScreenManager::back(const AppState& appState) {
     if (stackPointer == 0) return;
     screenTable[toIndex(screenStack[stackPointer])]->hide();
     stackPointer--;
     updateTopbar(topbar, screenStack[stackPointer]);
+    screenTable[toIndex(screenStack[stackPointer])]->update(appState);
     screenTable[toIndex(screenStack[stackPointer])]->show();
 }
 
@@ -134,7 +118,7 @@ void ScreenManager::update(const AppState& appState) {
     screenTable[toIndex(screenStack[stackPointer])]->update(appState);
 }
 
-void ScreenManager::openSetpointDialog(const UIEvent& e) {
+void ScreenManager::openSetpointDialog(const UIEvent& e, const AppState& appState) {
     if (e.id != UIEventId::OpenSetpointDialog) return;
     if (!e.callback) {
         logError("No callback provided for OpenSetpointDialog event", "UI");
@@ -146,11 +130,30 @@ void ScreenManager::openSetpointDialog(const UIEvent& e) {
     }
     eventCallback = e.callback;
     eventContext = e.context;
-    static_cast<SetpointScreen*>(screenTable[toIndex(ScreenId::Setpoint)])->configure(e.value, 150, 300);
-    set(ScreenId::Setpoint);
+    int minSetpoint = e.minSetpoint;
+    int maxSetpoint = e.maxSetpoint;
+    switch (e.setpointRangeSource) {
+        case SetpointRangeSource::AppStateCool:
+            minSetpoint = appState.minCoolSetpoint;
+            maxSetpoint = appState.maxCoolSetpoint;
+            break;
+        case SetpointRangeSource::AppStateHeat:
+            minSetpoint = appState.minHeatSetpoint;
+            maxSetpoint = appState.maxHeatSetpoint;
+            break;
+        case SetpointRangeSource::Global:
+            minSetpoint = 40;
+            maxSetpoint = 320;
+            break;
+        case SetpointRangeSource::Custom:
+            break;
+    }
+    static_cast<SetpointScreen*>(screenTable[toIndex(ScreenId::Setpoint)])
+        ->configure(e.value, minSetpoint, maxSetpoint);
+    set(ScreenId::Setpoint, appState);
 }
 
-void ScreenManager::setpointSelected(int temperature) {
+void ScreenManager::setpointSelected(int temperature, const AppState& appState) {
     auto callback = eventCallback;
     auto context = eventContext;
 
@@ -159,10 +162,10 @@ void ScreenManager::setpointSelected(int temperature) {
     if (callback && context) {
         callback(context, temperature);
     }
-    back();
+    back(appState);
 }
 
-void ScreenManager::openItemSelectorDialog(const UIEvent& e) {
+void ScreenManager::openItemSelectorDialog(const UIEvent& e, const AppState& appState) {
     if (e.id != UIEventId::OpenItemSelectorDialog) return;
     if (!e.callback) {
         logError("No callback provided for OpenItemSelectorDialog event", "UI");
@@ -180,10 +183,10 @@ void ScreenManager::openItemSelectorDialog(const UIEvent& e) {
     eventContext = e.context;
     static_cast<ItemSelectorScreen*>(screenTable[toIndex(ScreenId::ItemSelector)])
         ->configure(e.title, e.options, e.optionCount, e.value);
-    set(ScreenId::ItemSelector);
+    set(ScreenId::ItemSelector, appState);
 }
 
-void ScreenManager::itemSelectorSelected(int value) {
+void ScreenManager::itemSelectorSelected(int value, const AppState& appState) {
     auto callback = eventCallback;
     auto context = eventContext;
 
@@ -192,5 +195,5 @@ void ScreenManager::itemSelectorSelected(int value) {
     if (callback && context) {
         callback(context, value);
     }
-    back();
+    back(appState);
 }

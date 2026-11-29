@@ -11,9 +11,6 @@
 #include <thread>
 #include "lvgl/lvgl.h"
 
-#define HOR_RES 800
-#define VER_RES 480
-
 class UIThread {
 public:
 
@@ -38,6 +35,9 @@ private:
     lv_display_t* display = nullptr;
     lv_indev_t* inputDevice = nullptr;
     bool lvglInitialized = false;
+
+    uint64_t lastUiStateVersion = 0;
+    bool uiStateInitialized = false;
 
     std::promise<void> startup;
     std::atomic<bool> _running{true};

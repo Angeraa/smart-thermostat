@@ -15,7 +15,19 @@ enum class MessageType {
     HVACState,
     HeatSetpoint,
     CoolSetpoint,
-    HVACMode
+    HVACMode,
+    TempHysteresis,
+    TempSetpointDelta,
+    MinCoolSetpoint,
+    MaxCoolSetpoint,
+    MinHeatSetpoint,
+    MaxHeatSetpoint,
+    MinCompOnTimeSeconds,
+    MinHeatOnTimeSeconds,
+    MinCompOffTimeSeconds,
+    MinHeatOffTimeSeconds,
+
+    Count
 };
 
 enum class PayloadType {

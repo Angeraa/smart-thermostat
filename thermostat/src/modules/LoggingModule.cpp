@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <chrono>
+#include <thread>
 
 const std::string RED = "\033[31m";
 const std::string GREEN = "\033[32m";
@@ -50,6 +51,16 @@ void LoggingModule::run() {
                           << "[" << logLevelToString(logEntry.level) << "] "
                           << logEntry.caller << ": " << logEntry.message << std::endl;
             }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    while (logQueue_ && !logQueue_->empty()) {
+        Log logEntry;
+        if (logQueue_->pop(logEntry)) {
+            std::cout << "[" << formatTimestamp(logEntry.timestamp) << "] "
+                      << "[" << logLevelToString(logEntry.level) << "] "
+                      << logEntry.caller << ": " << logEntry.message << std::endl;
         }
     }
 }

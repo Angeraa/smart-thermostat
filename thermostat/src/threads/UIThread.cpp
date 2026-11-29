@@ -3,6 +3,7 @@
 #include "utils/AppState.h"
 #include "lvgl/lvgl.h"
 #include <algorithm>
+#include <cstdio>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -224,6 +225,7 @@ void UIThread::run() {
     }
     startup.set_value();
 
+    auto nextHeartbeat = std::chrono::steady_clock::now();
     while (_running) {
         UIEvent event;
         while (queue.pop(event)) {
@@ -236,52 +238,54 @@ void UIThread::run() {
                     break;
                 }
                 case UIEventId::OpenSetpointDialog: {
-                    screenManager.openSetpointDialog(event);
+                    screenManager.openSetpointDialog(event, config.snapshot());
                     break;
                 }
                 case UIEventId::SetpointSelected: {
-                    screenManager.setpointSelected(event.value);
+                    screenManager.setpointSelected(event.value, config.snapshot());
                     break;
                 }
                 case UIEventId::OpenItemSelectorDialog: {
-                    screenManager.openItemSelectorDialog(event);
+                    screenManager.openItemSelectorDialog(event, config.snapshot());
                     break;
                 }
                 case UIEventId::ItemSelectorSelected: {
-                    screenManager.itemSelectorSelected(event.value);
+                    screenManager.itemSelectorSelected(event.value, config.snapshot());
                     break;
                 }
                 case UIEventId::Back: {
-                    screenManager.back();
+                    screenManager.back(config.snapshot());
                     break;
                 }
-                case UIEventId::HeatSetpointChanged: {
+                case UIEventId::AppStateChange: {
                     if (intentQueue) {
-                        intentQueue->publish({MessageType::HeatSetpoint, event.value});
-                    }
-                    break;
-                }
-                case UIEventId::CoolSetpointChanged: {
-                    if (intentQueue) {
-                        intentQueue->publish({MessageType::CoolSetpoint, event.value});
-                    }
-                    break;
-                }
-                case UIEventId::HvacModeChanged: {
-                    if (intentQueue) {
-                        intentQueue->publish({
-                            MessageType::HVACMode,
-                            static_cast<size_t>(event.value)
-                        });
+                        if (event.type == MessageType::Count) {
+                            logError("Must add message type value for AppStateChange UI events", "UIThread");
+                            break;
+                        }
+                        intentQueue->publish({event.type, event.value});
                     }
                     break;
                 }
             }
         }
 
-        screenManager.update(config.snapshot());
-        
+        const ConfigSnapshot uiSnapshot = config.snapshotWithVersion();
+        if (!uiStateInitialized || uiSnapshot.version != lastUiStateVersion) {
+            screenManager.update(uiSnapshot.state);
+            lastUiStateVersion = uiSnapshot.version;
+            uiStateInitialized = true;
+        }
+
+        const auto timerStart = std::chrono::steady_clock::now();
         const uint32_t nextDelayMs = lv_timer_handler();
+        const auto timerDuration = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now() - timerStart);
+        if (timerDuration.count() >= 250) {
+            std::fprintf(stderr, "[UIThread] lv_timer_handler took %lld ms\n",
+                         static_cast<long long>(timerDuration.count()));
+            std::fflush(stderr);
+        }
         // Keep the UI responsive even when LVGL has no pending timer and
         // reports LV_NO_TIMER_READY (0xFFFFFFFF).
         const auto sleepMs = std::clamp(nextDelayMs, 1U, 100U);
