@@ -90,6 +90,86 @@ void ConfigModule::update(const Message msg) {
         }
         break;
     }
+    case MessageType::MaxCoolSetpoint: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Max Cool setpoint value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].maxCoolSetpoint = msg.data.intValue;
+        break;
+    }
+    case MessageType::MinCoolSetpoint: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Min Cool setpoint value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].minCoolSetpoint = msg.data.intValue;
+        break;
+    }
+    case MessageType::MaxHeatSetpoint: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Max Heat setpoint value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].maxHeatSetpoint = msg.data.intValue;
+        break;
+    }
+    case MessageType::MinHeatSetpoint: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Min Heat setpoint value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].minHeatSetpoint = msg.data.intValue;
+        break;
+    }
+    case MessageType::MinCompOnTimeSeconds: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Min Comp On Time value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].minCompOnTimeSeconds = msg.data.intValue;
+        break;
+    }
+    case MessageType::MinHeatOnTimeSeconds: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Min Heat On Time value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].minHeatOnTimeSeconds = msg.data.intValue;
+        break;
+    }
+    case MessageType::MinCompOffTimeSeconds: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Min Comp Off Time value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].minCompOffTimeSeconds = msg.data.intValue;
+        break;
+    }
+    case MessageType::MinHeatOffTimeSeconds: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Min Heat Off Time value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].minHeatOffTimeSeconds = msg.data.intValue;
+        break;
+    }
+    case MessageType::TempHysteresisDelta: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Temp Hysteresis Delta value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].tempHysteresisDelta = msg.data.intValue;
+        break;
+    }
+    case MessageType::TempSetpointDelta: {
+        if (msg.payload != PayloadType::Int) {
+            logError("Temp Setpoint Delta value expects 'int'", "ConfigModule");
+            return;
+        }
+        _appStateBuffers[inactive].tempSetpointDelta = msg.data.intValue;
+        break;
+    }
     default:
         logError("Unknown update type", "ConfigModule");
         break;

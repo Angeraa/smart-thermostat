@@ -70,7 +70,7 @@ static void tempHysteresisDeltaCallback(void*, int value) {
     UIEvent event;
     event.id = UIEventId::AppStateChange;
     event.value = value;
-    event.type = MessageType::TempHysteresis;
+    event.type = MessageType::TempHysteresisDelta;
     postUIEvent(event);
 }
 

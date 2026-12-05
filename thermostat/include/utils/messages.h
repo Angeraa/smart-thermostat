@@ -16,7 +16,7 @@ enum class MessageType {
     HeatSetpoint,
     CoolSetpoint,
     HVACMode,
-    TempHysteresis,
+    TempHysteresisDelta,
     TempSetpointDelta,
     MinCoolSetpoint,
     MaxCoolSetpoint,
