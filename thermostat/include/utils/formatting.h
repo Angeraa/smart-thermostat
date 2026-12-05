@@ -21,3 +21,9 @@ static std::string formatPressure(int pressure) {
           << (static_cast<float>(pressure) / 100.0f);
     return value.str() + " kPa";
 }
+
+static std::string formatDuration(int duration) {
+    std::ostringstream value;
+    value << duration << "s";
+    return value.str();
+}

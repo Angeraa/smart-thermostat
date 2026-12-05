@@ -225,7 +225,6 @@ void UIThread::run() {
     }
     startup.set_value();
 
-    auto nextHeartbeat = std::chrono::steady_clock::now();
     while (_running) {
         UIEvent event;
         while (queue.pop(event)) {

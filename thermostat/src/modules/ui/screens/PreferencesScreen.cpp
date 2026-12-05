@@ -115,10 +115,6 @@ void PreferencesScreen::create(lv_obj_t* root) {
     lv_obj_t* maxCoolSetpointOption = createOption(content, "Max Cool Setpoint", "32.0°C", &maxCoolSetpointLabel);
     lv_obj_t* minHeatSetpointOption = createOption(content, "Min Heat Setpoint", "8.0°C", &minHeatSetpointLabel);
     lv_obj_t* maxHeatSetpointOption = createOption(content, "Max Heat Setpoint", "28.0°C", &maxHeatSetpointLabel);
-    lv_obj_add_flag(minCoolSetpointOption, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_flag(maxCoolSetpointOption, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_flag(minHeatSetpointOption, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_flag(maxHeatSetpointOption, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(minCoolSetpointOption, onMinCoolSetpointClicked, LV_EVENT_CLICKED, this);
     lv_obj_add_event_cb(maxCoolSetpointOption, onMaxCoolSetpointClicked, LV_EVENT_CLICKED, this);
     lv_obj_add_event_cb(minHeatSetpointOption, onMinHeatSetpointClicked, LV_EVENT_CLICKED, this);

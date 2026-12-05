@@ -19,7 +19,7 @@ static void onOptionSelected(lv_event_t* e) {
             postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Preferences)});
             break;
         case 1: // Thresholds
-            postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Settings)});
+            postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Thresholds)});
             break;
         case 2: // About
             postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Settings)});

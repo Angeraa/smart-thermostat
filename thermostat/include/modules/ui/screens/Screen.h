@@ -31,6 +31,7 @@ enum class ScreenId : size_t {
     Setpoint,
     ItemSelector,
     Preferences,
+    Thresholds,
     // Sensors,
     // AirQuality,
     // Settings, current Settings changes to Menu

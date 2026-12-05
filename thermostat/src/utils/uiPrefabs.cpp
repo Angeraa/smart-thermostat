@@ -59,6 +59,7 @@ lv_obj_t* createOption(lv_obj_t* parent, const char* title, const char* value, l
     lv_obj_set_style_border_side(option, LV_BORDER_SIDE_BOTTOM | LV_BORDER_SIDE_TOP, 0);
     lv_obj_set_flex_flow(option, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(option, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_add_flag(option, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_bg_opa(option, LV_OPA_TRANSP, 0);
     lv_obj_t* optionTitleSubtitleContainer = lv_obj_create(option);
     lv_obj_set_style_size(optionTitleSubtitleContainer, LV_PCT(60), LV_PCT(100), 0);

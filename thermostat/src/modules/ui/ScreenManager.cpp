@@ -1,5 +1,7 @@
 #include "modules/ui/ScreenManager.h"
 #include "modules/ui/screenRegistry.h"
+#include "modules/ui/screens/ItemSelectorScreen.h"
+#include "modules/ui/screens/SetpointScreen.h"
 #include "utils/logging.h"
 #include "utils/uiPrefabs.h"
 #include "modules/ui/ui_events.h"
@@ -128,6 +130,10 @@ void ScreenManager::openSetpointDialog(const UIEvent& e, const AppState& appStat
         logError("No context provided for OpenSetpointDialog event", "UI");
         return;
     }
+    if (eventCallback && eventContext) {
+        logWarning("Existing dialogue window already open, disregarding", "UI");
+        return;
+    }
     eventCallback = e.callback;
     eventContext = e.context;
     int minSetpoint = e.minSetpoint;
@@ -177,6 +183,10 @@ void ScreenManager::openItemSelectorDialog(const UIEvent& e, const AppState& app
     }
     if (!e.options || e.optionCount == 0) {
         logError("No options provided for OpenItemSelectorDialog event", "UI");
+        return;
+    }
+    if (eventCallback && eventContext) {
+        logWarning("Existing dialogue window already open, disregarding", "UI");
         return;
     }
     eventCallback = e.callback;
