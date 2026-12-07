@@ -10,7 +10,6 @@ public:
     void update(const AppState& appState) override;
     void configure(int setpoint, int min, int max);
 
-    int currentSetpoint = 0;
 private:
     lv_obj_t* setpointLabel = nullptr;
     lv_obj_t* setpointArcSlider = nullptr;

@@ -9,6 +9,7 @@ StartLimitBurst=5
 ExecStart=/usr/bin/Thermostat
 Restart=always
 RestartSec=2
+TimeoutStopSec=30
 
 [Install]
 WantedBy=multi-user.target
