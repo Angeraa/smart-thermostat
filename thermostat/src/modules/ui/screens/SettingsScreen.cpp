@@ -5,7 +5,7 @@
 #include <sstream>
 #include <string>
 
-const char* options[] = {"Preferences", "Thresholds", "About"};
+const char* options[] = {"Preferences", "Thresholds"};
 const size_t numOptions = sizeof(options) / sizeof(options[0]);
 
 static void onBackButtonClicked(lv_event_t*) {
@@ -20,9 +20,6 @@ static void onOptionSelected(lv_event_t* e) {
             break;
         case 1: // Thresholds
             postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Thresholds)});
-            break;
-        case 2: // About
-            postUIEvent({UIEventId::SwitchScreen, static_cast<int>(ScreenId::Settings)});
             break;
         default:
             break;
