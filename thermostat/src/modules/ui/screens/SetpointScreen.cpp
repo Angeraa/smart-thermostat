@@ -56,6 +56,8 @@ void SetpointScreen::update(const AppState&) {}
 void SetpointScreen::configure(int setpoint, int min, int max) {
     minSetpoint = min;
     maxSetpoint = max;
+    if (setpoint < minSetpoint) setpoint = minSetpoint;
+    if (setpoint > maxSetpoint) setpoint = maxSetpoint;
     lv_arc_set_range(setpointArcSlider, minSetpoint, maxSetpoint);
     lv_arc_set_value(setpointArcSlider, setpoint);
     lv_label_set_text(

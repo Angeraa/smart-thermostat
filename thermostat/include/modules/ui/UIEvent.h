@@ -38,6 +38,6 @@ struct UIEvent {
     size_t optionCount = 0;
     MessageType type = MessageType::Count;
     SetpointRangeSource setpointRangeSource = SetpointRangeSource::Custom;
-    int minSetpoint = 150;
-    int maxSetpoint = 300;
+    int minSetpoint = 40;
+    int maxSetpoint = 320;
 };

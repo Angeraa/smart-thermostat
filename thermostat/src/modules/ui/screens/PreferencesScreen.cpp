@@ -46,7 +46,9 @@ static void onMinCoolSetpointClicked(lv_event_t* e) {
         nullptr,
         0,
         MessageType::Count,
-        SetpointRangeSource::Global
+        SetpointRangeSource::Custom,
+        90,
+        180
     });
 }
 
@@ -61,7 +63,9 @@ static void onMaxCoolSetpointClicked(lv_event_t* e) {
         nullptr,
         0,
         MessageType::Count,
-        SetpointRangeSource::Global
+        SetpointRangeSource::Custom,
+        250,
+        340
     });
 }
 
@@ -76,7 +80,9 @@ static void onMinHeatSetpointClicked(lv_event_t* e) {
         nullptr,
         0,
         MessageType::Count,
-        SetpointRangeSource::Global
+        SetpointRangeSource::Custom,
+        70,
+        160
     });
 }
 
@@ -91,7 +97,9 @@ static void onMaxHeatSetpointClicked(lv_event_t* e) {
         nullptr,
         0,
         MessageType::Count,
-        SetpointRangeSource::Global
+        SetpointRangeSource::Custom,
+        190,
+        280
     });
 }
 

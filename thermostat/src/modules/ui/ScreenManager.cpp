@@ -140,12 +140,16 @@ void ScreenManager::openSetpointDialog(const UIEvent& e, const AppState& appStat
     int maxSetpoint = e.maxSetpoint;
     switch (e.setpointRangeSource) {
         case SetpointRangeSource::AppStateCool:
-            minSetpoint = appState.minCoolSetpoint;
+            minSetpoint = std::max(
+                appState.minCoolSetpoint,
+                appState.minHeatSetpoint + appState.tempSetpointDelta);
             maxSetpoint = appState.maxCoolSetpoint;
             break;
         case SetpointRangeSource::AppStateHeat:
             minSetpoint = appState.minHeatSetpoint;
-            maxSetpoint = appState.maxHeatSetpoint;
+            maxSetpoint = std::min(
+                appState.maxHeatSetpoint,
+                appState.maxCoolSetpoint - appState.tempSetpointDelta);
             break;
         case SetpointRangeSource::Global:
             minSetpoint = 40;

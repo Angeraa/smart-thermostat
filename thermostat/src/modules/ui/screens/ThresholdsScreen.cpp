@@ -18,20 +18,18 @@ static const ItemSelectorOption timeOptions[] = {
 };
 
 static const ItemSelectorOption hysteresisOptions[] = {
-    {"2.0", 20},
-    {"3.0", 30},
-    {"4.0", 40},
-    {"5.0", 50},
+    {"0.4", 4},
+    {"0.5", 5},
+    {"0.6", 6},
+    {"0.7", 7},
 };
 
 static const ItemSelectorOption setpointDeltaOptions[] = {
+    {"1.0", 10},
     {"2.0", 20},
     {"3.0", 30},
     {"4.0", 40},
-    {"5.0", 50},
-    {"6.0", 60},
-    {"7.0", 70},
-    {"8.0", 80},
+    {"5.0", 50}
 };
 
 static void minCompOnTimeCallback(void*, int value) {

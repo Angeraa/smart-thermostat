@@ -1,5 +1,69 @@
 #include "modules/ConfigModule.h"
 #include "utils/logging.h"
+#include <algorithm>
+
+namespace {
+
+enum class SetpointPriority {
+    Heat,
+    Cool
+};
+
+bool hasValidSetpointRanges(
+    int minHeatSetpoint,
+    int maxHeatSetpoint,
+    int minCoolSetpoint,
+    int maxCoolSetpoint,
+    int tempSetpointDelta) {
+    return minHeatSetpoint <= maxHeatSetpoint &&
+           minCoolSetpoint <= maxCoolSetpoint &&
+           tempSetpointDelta >= 0 &&
+           minHeatSetpoint + tempSetpointDelta <= maxCoolSetpoint;
+}
+
+bool acceptSetpointRanges(
+    int minHeatSetpoint,
+    int maxHeatSetpoint,
+    int minCoolSetpoint,
+    int maxCoolSetpoint,
+    int tempSetpointDelta) {
+    if (hasValidSetpointRanges(
+            minHeatSetpoint,
+            maxHeatSetpoint,
+            minCoolSetpoint,
+            maxCoolSetpoint,
+            tempSetpointDelta)) {
+        return true;
+    }
+    logError("Setpoint bounds and delta do not form a valid range", "ConfigModule");
+    return false;
+}
+
+void normalizeSetpoints(
+    int& heatSetpoint,
+    int& coolSetpoint,
+    int minHeatSetpoint,
+    int maxHeatSetpoint,
+    int minCoolSetpoint,
+    int maxCoolSetpoint,
+    int tempSetpointDelta,
+    SetpointPriority priority) {
+    const int delta = tempSetpointDelta;
+    if (priority == SetpointPriority::Heat) {
+        const int maxHeat = std::min(maxHeatSetpoint, maxCoolSetpoint - delta);
+        heatSetpoint = std::clamp(heatSetpoint, minHeatSetpoint, maxHeat);
+        const int minCool = std::max(minCoolSetpoint, heatSetpoint + delta);
+        coolSetpoint = std::clamp(coolSetpoint, minCool, maxCoolSetpoint);
+        return;
+    }
+
+    const int minCool = std::max(minCoolSetpoint, minHeatSetpoint + delta);
+    coolSetpoint = std::clamp(coolSetpoint, minCool, maxCoolSetpoint);
+    const int maxHeat = std::min(maxHeatSetpoint, coolSetpoint - delta);
+    heatSetpoint = std::clamp(heatSetpoint, minHeatSetpoint, maxHeat);
+}
+
+}
 
 ConfigModule::ConfigModule() {
     // When non-volatile storage is added, load persisted state here, file handle etc.
@@ -67,7 +131,20 @@ void ConfigModule::update(const Message msg) {
             logError("Heat setpoint value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].heatSetpoint = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        int heatSetpoint = msg.data.intValue;
+        int coolSetpoint = state.coolSetpoint;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            state.minHeatSetpoint,
+            state.maxHeatSetpoint,
+            state.minCoolSetpoint,
+            state.maxCoolSetpoint,
+            state.tempSetpointDelta,
+            SetpointPriority::Heat);
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     case MessageType::CoolSetpoint: {
@@ -75,7 +152,20 @@ void ConfigModule::update(const Message msg) {
             logError("Cool setpoint value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].coolSetpoint = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        int heatSetpoint = state.heatSetpoint;
+        int coolSetpoint = msg.data.intValue;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            state.minHeatSetpoint,
+            state.maxHeatSetpoint,
+            state.minCoolSetpoint,
+            state.maxCoolSetpoint,
+            state.tempSetpointDelta,
+            SetpointPriority::Cool);
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     case MessageType::HVACMode: {
@@ -95,7 +185,30 @@ void ConfigModule::update(const Message msg) {
             logError("Max Cool setpoint value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].maxCoolSetpoint = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        const int maxCoolSetpoint = msg.data.intValue;
+        if (!acceptSetpointRanges(
+                state.minHeatSetpoint,
+                state.maxHeatSetpoint,
+                state.minCoolSetpoint,
+                maxCoolSetpoint,
+                state.tempSetpointDelta)) {
+            return;
+        }
+        int heatSetpoint = state.heatSetpoint;
+        int coolSetpoint = state.coolSetpoint;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            state.minHeatSetpoint,
+            state.maxHeatSetpoint,
+            state.minCoolSetpoint,
+            maxCoolSetpoint,
+            state.tempSetpointDelta,
+            SetpointPriority::Cool);
+        state.maxCoolSetpoint = maxCoolSetpoint;
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     case MessageType::MinCoolSetpoint: {
@@ -103,7 +216,30 @@ void ConfigModule::update(const Message msg) {
             logError("Min Cool setpoint value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].minCoolSetpoint = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        const int minCoolSetpoint = msg.data.intValue;
+        if (!acceptSetpointRanges(
+                state.minHeatSetpoint,
+                state.maxHeatSetpoint,
+                minCoolSetpoint,
+                state.maxCoolSetpoint,
+                state.tempSetpointDelta)) {
+            return;
+        }
+        int heatSetpoint = state.heatSetpoint;
+        int coolSetpoint = state.coolSetpoint;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            state.minHeatSetpoint,
+            state.maxHeatSetpoint,
+            minCoolSetpoint,
+            state.maxCoolSetpoint,
+            state.tempSetpointDelta,
+            SetpointPriority::Cool);
+        state.minCoolSetpoint = minCoolSetpoint;
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     case MessageType::MaxHeatSetpoint: {
@@ -111,7 +247,30 @@ void ConfigModule::update(const Message msg) {
             logError("Max Heat setpoint value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].maxHeatSetpoint = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        const int maxHeatSetpoint = msg.data.intValue;
+        if (!acceptSetpointRanges(
+                state.minHeatSetpoint,
+                maxHeatSetpoint,
+                state.minCoolSetpoint,
+                state.maxCoolSetpoint,
+                state.tempSetpointDelta)) {
+            return;
+        }
+        int heatSetpoint = state.heatSetpoint;
+        int coolSetpoint = state.coolSetpoint;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            state.minHeatSetpoint,
+            maxHeatSetpoint,
+            state.minCoolSetpoint,
+            state.maxCoolSetpoint,
+            state.tempSetpointDelta,
+            SetpointPriority::Heat);
+        state.maxHeatSetpoint = maxHeatSetpoint;
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     case MessageType::MinHeatSetpoint: {
@@ -119,7 +278,30 @@ void ConfigModule::update(const Message msg) {
             logError("Min Heat setpoint value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].minHeatSetpoint = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        const int minHeatSetpoint = msg.data.intValue;
+        if (!acceptSetpointRanges(
+                minHeatSetpoint,
+                state.maxHeatSetpoint,
+                state.minCoolSetpoint,
+                state.maxCoolSetpoint,
+                state.tempSetpointDelta)) {
+            return;
+        }
+        int heatSetpoint = state.heatSetpoint;
+        int coolSetpoint = state.coolSetpoint;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            minHeatSetpoint,
+            state.maxHeatSetpoint,
+            state.minCoolSetpoint,
+            state.maxCoolSetpoint,
+            state.tempSetpointDelta,
+            SetpointPriority::Heat);
+        state.minHeatSetpoint = minHeatSetpoint;
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     case MessageType::MinCompOnTimeSeconds: {
@@ -167,7 +349,30 @@ void ConfigModule::update(const Message msg) {
             logError("Temp Setpoint Delta value expects 'int'", "ConfigModule");
             return;
         }
-        _appStateBuffers[inactive].tempSetpointDelta = msg.data.intValue;
+        AppState& state = _appStateBuffers[inactive];
+        const int tempSetpointDelta = msg.data.intValue;
+        if (!acceptSetpointRanges(
+                state.minHeatSetpoint,
+                state.maxHeatSetpoint,
+                state.minCoolSetpoint,
+                state.maxCoolSetpoint,
+                tempSetpointDelta)) {
+            return;
+        }
+        int heatSetpoint = state.heatSetpoint;
+        int coolSetpoint = state.coolSetpoint;
+        normalizeSetpoints(
+            heatSetpoint,
+            coolSetpoint,
+            state.minHeatSetpoint,
+            state.maxHeatSetpoint,
+            state.minCoolSetpoint,
+            state.maxCoolSetpoint,
+            tempSetpointDelta,
+            SetpointPriority::Heat);
+        state.tempSetpointDelta = tempSetpointDelta;
+        state.heatSetpoint = heatSetpoint;
+        state.coolSetpoint = coolSetpoint;
         break;
     }
     default:
