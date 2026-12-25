@@ -46,3 +46,5 @@
 # CMake
 build*/
 yocto-build/
+
+sensor/managed_components/

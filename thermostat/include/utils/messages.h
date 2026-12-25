@@ -43,11 +43,11 @@ struct Entry {
 };
 
 constexpr Entry messageEntries[] = {
-    {"sensor/temp", {MessageType::SensorTemp, PayloadType::Int}},
-    {"sensor/hum", {MessageType::SensorHum, PayloadType::Int}},
-    {"sensor/pres", {MessageType::SensorPres, PayloadType::Float}},
-    {"sensor/iaq", {MessageType::SensorIAQ, PayloadType::Float}},
-    {"sensor/iaq_acc", {MessageType::SensorIAQAcc, PayloadType::Float}},
+    {"sensor/+/temp", {MessageType::SensorTemp, PayloadType::Int}},
+    {"sensor/+/hum", {MessageType::SensorHum, PayloadType::Int}},
+    {"sensor/+/pres", {MessageType::SensorPres, PayloadType::Float}},
+    {"sensor/+/iaq", {MessageType::SensorIAQ, PayloadType::Float}},
+    {"sensor/+/iaq_acc", {MessageType::SensorIAQAcc, PayloadType::Float}},
     {"thermostat/hvac/state", {MessageType::HVACState, PayloadType::SizeT}},
     {"thermostat/heat_setpoint", {MessageType::HeatSetpoint, PayloadType::Int}},
     {"thermostat/cool_setpoint", {MessageType::CoolSetpoint, PayloadType::Int}},

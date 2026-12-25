@@ -1,0 +1,40 @@
+dependencies:
+  esp-idf-lib/bme680:
+    component_hash: 05188951fe380e12f1ded21d3582f97d56fb80a93c08367feba20758224172e9
+    dependencies:
+    - name: esp-idf-lib/i2cdev
+      registry_url: https://components.espressif.com
+      require: private
+      version: '*'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.0.10
+  esp-idf-lib/i2cdev:
+    component_hash: a8233c99728eaff9fb99ec0e51fa5dbc8baaa2ca268e73a5239a07846e90066d
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com
+      type: service
+    version: 2.3.0
+  espressif/mqtt:
+    component_hash: ffe3c2866ca7c7db72b93ce6103026036ad21f6fa6efe03ae68d054f2cc4e18d
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.3'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.2.0
+  idf:
+    source:
+      type: idf
+    version: 6.3.0
+direct_dependencies:
+- esp-idf-lib/bme680
+- espressif/mqtt
+- idf
+manifest_hash: 456d83599d2cc959327fe904d0fae23f7f877de9cbb49ae4d89968b846aaf469
+target: esp32
+version: 3.0.0
